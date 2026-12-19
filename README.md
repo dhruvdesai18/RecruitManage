@@ -5,8 +5,12 @@ A multi-agent pipeline that writes job descriptions starting from the
 it works out the team needed and writes a precise, project-specific job
 description for each role.
 
-Standalone for now — this is meant to be injected into AutoHire once it's
-proven out.
+This started as a standalone prototype and has since been folded into
+[AutoHire](https://github.com/dhruvdesai18/AutoHire), an AI-driven hiring
+pipeline, as its "Describe a project" feature. AutoHire's version is a plain-
+Python reimplementation of the same four agents (no LangGraph), streamed to the
+browser as they run. This repo is the original LangGraph version, kept as a
+runnable CLI and UI.
 
 ## How it works
 
