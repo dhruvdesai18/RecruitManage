@@ -1,99 +1,186 @@
-# jd-agents
 
-A multi-agent pipeline that writes job descriptions starting from the
-**project** rather than the job title. Describe what you want to build, and
-it works out the team needed and writes a precise, project-specific job
-description for each role.
+<div align="center">
 
-This started as a standalone prototype and has since been folded into
-[AutoHire](https://github.com/dhruvdesai18/AutoHire), an AI-driven hiring
-pipeline, as its "Describe a project" feature. AutoHire's version is a plain-
-Python reimplementation of the same four agents (no LangGraph), streamed to the
-browser as they run. This repo is the original LangGraph version, kept as a
-runnable CLI and UI.
+# RecruitManage
 
-## How it works
+**Multi-Agent Workforce Planning & Job Description Generation**
 
-1. **Team planning agent** — reads the project description and decides which
-   roles are needed and how many of each.
-2. **Role requirements agent** — for each role, works out the responsibilities,
-   required skills and preferred skills specific to this project (not a
-   generic list for the job title).
-3. **Job description writer agent** — turns those requirements into a
-   well-structured job description.
-4. **Review agent** — checks each draft for vague language, unrealistic
-   requirements, missing skills and unnecessary jargon, and sends it back to
-   the writer with concrete revision instructions if needed.
+An agentic AI system that transforms natural language project requirements into structured workforce plans and project-specific job descriptions through collaborative reasoning and iterative feedback.
 
-Steps 2-4 run per role, with the writer/review loop repeating (up to
-`--max-revisions`) until the reviewer approves or the limit is hit.
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-886FBF?style=flat-square&logo=googlegemini&logoColor=white)
+![Pydantic](https://img.shields.io/badge/Pydantic-E92063?style=flat-square&logo=pydantic&logoColor=white)
+![Gradio](https://img.shields.io/badge/Gradio-FF7C00?style=flat-square&logo=gradio&logoColor=white)
 
-## Setup
+[AutoHire Integration](https://github.com/dhruvdesai18/AutoHire)
 
-Uses Google Gemini's free tier (get a key at https://aistudio.google.com/apikey).
+</div>
+
+---
+
+## Overview
+
+Traditional job descriptions start with a predefined role.
+
+RecruitManage starts with the **project itself**, identifying the workforce required, determining role-specific responsibilities and generating reviewed job descriptions through a coordinated multi-agent pipeline.
+
+## Key Features
+
+- Automated workforce and team planning.
+- Project-specific role and skill identification.
+- Multi-agent orchestration using LangGraph.
+- Iterative generation, review and refinement.
+- Real-time execution through an interactive Gradio interface.
+- CLI support and structured JSON output.
+
+## Agent Architecture
+
+```mermaid
+flowchart TD
+    A[Project Description] --> B[Team Planning Agent]
+    B --> C[Role Requirements Agent]
+    C --> D[Job Description Writer]
+    D --> E[Review Agent]
+    E --> F{Approved or Limit Reached?}
+    F -->|No - Revise| D
+    F -->|Yes| G[Final Job Description]
+    G --> H[Structured Output]
+```
+
+The requirements, writing and review stages execute independently for each identified role.
+
+## Multi-Agent System
+
+| Agent | Responsibility |
+| :--- | :--- |
+| Team Planner | Identifies required roles and team composition |
+| Role Requirements | Determines project-specific responsibilities and skills |
+| JD Writer | Generates structured job descriptions |
+| Reviewer | Identifies inconsistencies, vague language and unrealistic requirements |
+
+The writer and reviewer operate within an iterative feedback loop until the description is approved or the configured revision limit is reached.
+
+## Technology Stack
+
+| Component | Technology |
+| :--- | :--- |
+| Programming Language | Python |
+| Agent Orchestration | LangGraph |
+| Language Model | Google Gemini |
+| Structured Data | Pydantic |
+| User Interface | Gradio |
+| Output | CLI, JSON |
+
+## Quick Start
 
 ```bash
+git clone https://github.com/dhruvdesai18/RecruitManage.git
+cd RecruitManage
+
 python -m venv .venv
 source .venv/bin/activate
+
 pip install -e .
-cp .env.example .env  # then fill in GOOGLE_API_KEY
+cp .env.example .env
 ```
 
-## Usage
+Obtain a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) and configure `GOOGLE_API_KEY` in your `.env` file.
 
-```bash
-jd-agents --project "We want to build an app where farmers photograph their crops and get disease detection and treatment advice."
-```
-
-Or run it without installing:
-
-```bash
-python -m jd_agents.cli --project "..."
-```
-
-Options:
-
-- `--max-revisions` (default `2`) — how many writer/review cycles a role gets
-  before being finalized as-is.
-- `--model` (default `gemini-flash-latest`) — Gemini model used by every agent.
-- `--requests-per-minute` (default `4`) — client-side throttle to stay under
-  the free tier's rate limit.
-- `--output result.json` — also write the finalized job descriptions as JSON.
-
-### UI
-
-To watch the pipeline run live (team plan → requirements → write → review,
-per role) instead of using the CLI:
+### Interactive Interface
 
 ```bash
 jd-agents-ui
 ```
 
-Opens a local Gradio page where you enter the project description and see
-each agent's stage update in real time, ending with the finalized job
-descriptions rendered per role.
+Launch the Gradio interface to observe agent execution, role planning and iterative job description generation in real time.
 
-### Free tier notes
+### Command Line
 
-Google's free tier caps requests per day per model (as low as 20/day on some
-models) in addition to a per-minute limit. If you hit a quota error, either
-switch `--model` to a lighter variant (e.g. `gemini-flash-lite-latest`) to use
-a separate quota bucket, or wait for the daily reset (midnight Pacific Time).
-
-## Project layout
-
+```bash
+jd-agents --project "Build an AI-powered healthcare analytics platform."
 ```
-jd_agents/
-  models.py             Pydantic schemas shared across agents
-  state.py               LangGraph state definition
-  graph.py                LangGraph wiring (plan -> requirements -> write -> review -> loop)
-  rate_limit.py          Client-side throttle to respect free-tier rate limits
-  formatting.py          Plain-text rendering for the CLI
-  cli.py                    CLI entry point
-  ui.py                     Gradio UI entry point
-  agents/
-    team_planner.py
-    role_requirements.py
-    jd_writer.py
-    reviewer.py
+
+<details>
+<summary><b>CLI Configuration</b></summary>
+
+<br>
+
+| Argument | Default | Description |
+| :--- | :--- | :--- |
+| `--project` | Required | Natural language project description |
+| `--max-revisions` | `2` | Maximum revision cycles |
+| `--model` | `gemini-flash-latest` | Gemini model |
+| `--requests-per-minute` | `4` | Client-side rate limit |
+| `--output` | Optional | JSON output file |
+
+Example:
+
+```bash
+jd-agents \
+  --project "Build an AI-powered recruitment platform" \
+  --max-revisions 3 \
+  --output result.json
 ```
+
+Alternatively, run without installing the CLI:
+
+```bash
+python -m jd_agents.cli --project "Your project description"
+```
+
+</details>
+
+<details>
+<summary><b>Project Structure</b></summary>
+
+<br>
+
+```text
+RecruitManage/
+├── jd_agents/
+│   ├── agents/
+│   │   ├── team_planner.py
+│   │   ├── role_requirements.py
+│   │   ├── jd_writer.py
+│   │   └── reviewer.py
+│   ├── models.py
+│   ├── state.py
+│   ├── graph.py
+│   ├── rate_limit.py
+│   ├── formatting.py
+│   ├── cli.py
+│   └── ui.py
+└── .env.example
+```
+
+</details>
+
+<details>
+<summary><b>API & Rate Limits</b></summary>
+
+<br>
+
+RecruitManage includes client-side request throttling to accommodate Gemini API rate limits.
+
+API quotas vary depending on the selected model and account tier. If a quota is exceeded, switch to another supported model or wait for the quota to reset.
+
+</details>
+
+## Integration with AutoHire
+
+RecruitManage was originally developed as a standalone LangGraph prototype.
+
+Its multi-agent architecture was subsequently integrated into [**AutoHire**](https://github.com/dhruvdesai18/AutoHire), an end-to-end AI recruitment platform, through a lightweight Python reimplementation with real-time browser streaming.
+
+This repository preserves the original LangGraph implementation as an independently runnable system.
+
+---
+
+<div align="center">
+
+Developed by **[Dhruv Atul Desai](https://github.com/dhruvdesai18)**
+
+[Portfolio](https://dhruvdesai18.github.io/myportfolio/) · [LinkedIn](https://www.linkedin.com/in/dhruvatuldesai18/) · [GitHub](https://github.com/dhruvdesai18)
+
+</div>
