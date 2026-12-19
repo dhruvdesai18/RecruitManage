@@ -1,0 +1,25 @@
+[project]
+name = "jd-agents"
+version = "0.1.0"
+description = "Multi-agent pipeline that writes project-specific job descriptions."
+requires-python = ">=3.10"
+dependencies = [
+    "langgraph>=0.2.0",
+    "langchain-google-genai>=2.0.0",
+    "langchain-core>=0.3.0",
+    "pydantic>=2.0.0",
+    "python-dotenv>=1.0.0",
+    "click>=8.1.0",
+    "gradio>=4.0.0",
+]
+
+[project.scripts]
+jd-agents = "jd_agents.cli:main"
+jd-agents-ui = "jd_agents.ui:main"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["jd_agents*"]
